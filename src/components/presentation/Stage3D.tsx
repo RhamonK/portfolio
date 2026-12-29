@@ -110,10 +110,26 @@ function drawSlide(canvas: HTMLCanvasElement, v: SlideView, imgs: HTMLImageEleme
   }
 }
 
+// La salle Blender a 5 écrans tous les 66° ; le 6e projet (ABO) a besoin d'un 6e écran,
+// copie du 5e posée 66° plus loin (la salle de la section Projets a désormais son propre fichier).
+const SETS = ["screen", "glass", "frame", "led_top", "led_bottom"];
+function withSixthScreen(scene: THREE.Object3D) {
+  for (const set of SETS) {
+    if (scene.getObjectByName(`${set}_06`)) continue;
+    const base = scene.getObjectByName(`${set}_05`);
+    if (!base) continue;
+    const copy = base.clone();
+    copy.name = `${set}_06`;
+    copy.rotation.y = base.rotation.y + STEP;
+    base.parent?.add(copy);
+  }
+  return scene;
+}
+
 function Room({ view, projectIndex }: { view: SlideView; projectIndex: number }) {
   const gltf = useLoader(GLTFLoader, SALLE_URL, dracoSetup);
   const imgs = useLoader(THREE.ImageLoader, view.images) as HTMLImageElement[];
-  const scene = useMemo(() => gltf.scene.clone(true), [gltf]);
+  const scene = useMemo(() => withSixthScreen(gltf.scene.clone(true)), [gltf]);
 
   const canvas = useMemo(() => {
     const c = document.createElement("canvas");
