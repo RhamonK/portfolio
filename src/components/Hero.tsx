@@ -22,6 +22,30 @@ gsap.registerPlugin(ScrollTrigger);
 //   1,8–4,0 s  le verre se forme autour du trait
 
 const INTRO_KEY = "rn-intro-vue";
+const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&/<>_";
+
+/** Texte qui se décode lettre par lettre, de gauche à droite (rôles sous le nom). */
+function scramble(el: HTMLElement, duration: number, delay: number) {
+  const final = el.dataset.text ?? el.textContent ?? "";
+  const state = { p: 0 };
+  return gsap.to(state, {
+    p: 1,
+    duration,
+    delay,
+    ease: "none",
+    onUpdate: () => {
+      const done = Math.floor(state.p * final.length);
+      let out = final.slice(0, done);
+      for (let i = done; i < final.length; i++) {
+        out += final[i] === " " ? " " : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+      }
+      el.textContent = out;
+    },
+    onComplete: () => {
+      el.textContent = final;
+    },
+  });
+}
 
 export function Hero({ lang }: { lang: Lang }) {
   const t = ui[lang];
@@ -93,6 +117,11 @@ export function Hero({ lang }: { lang: Lang }) {
         events.forEach((ev) => window.addEventListener(ev, onUser, { passive: true, once: true }));
       }
 
+      // rôles sous le nom : ils se décodent avant de s'afficher, à chaque visite
+      if (!reduced) {
+        gsap.utils.toArray<HTMLElement>(".h-role").forEach((r, i) => scramble(r, 0.9, 0.25 + i * 0.3));
+      }
+
       // sortie au défilement : le noyau recule, le texte s'éloigne (scroll naturel, sans épinglage)
       gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
         gsap
@@ -153,9 +182,16 @@ export function Hero({ lang }: { lang: Lang }) {
           </h1>
           <div aria-hidden className="h-line mt-5 h-px w-32 origin-left bg-gradient-to-r from-lime to-transparent" />
           <p className="h-roles mt-4 max-w-[560px] font-mono text-[13px] uppercase leading-relaxed tracking-[0.12em] text-ink/80 md:text-[15px]">
-            <span className="h-role">{copy.role}</span>
-            <span className="text-lime"> · </span>
-            <span className="h-role">{copy.position}</span>
+            <span className="sr-only">
+              {copy.role} · {copy.position}
+            </span>
+            <span aria-hidden className="h-role" data-text={copy.role}>
+              {copy.role}
+            </span>
+            <span aria-hidden className="text-lime"> · </span>
+            <span aria-hidden className="h-role" data-text={copy.position}>
+              {copy.position}
+            </span>
           </p>
           <p className="h-lead mt-4 max-w-[520px] text-[clamp(17px,1.6vw,20px)] text-ink/85">{t.heroLine}</p>
           <div className="h-cta mt-7 flex flex-wrap items-center gap-3">
