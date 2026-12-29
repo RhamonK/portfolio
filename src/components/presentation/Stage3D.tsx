@@ -13,7 +13,9 @@ import { PresenterModel, PRESENTER_URL } from "@/components/presentation/Present
 // de la salle Blender, et le présentateur se tient debout à sa droite, à
 // l'échelle humaine, éclairé par l'écran — comme quelqu'un qui expose son projet.
 
-const STEP = THREE.MathUtils.degToRad(66);
+// 6 écrans tous les 60°, comme la salle de la section Projets
+const STEP = THREE.MathUtils.degToRad(60);
+const BLENDER_STEP = THREE.MathUtils.degToRad(66);
 /** Où se tient le présentateur (mètres) : devant l'écran, côté droit. */
 const SPOT = new THREE.Vector3(1.9, 0, -2.45);
 /**
@@ -110,18 +112,23 @@ function drawSlide(canvas: HTMLCanvasElement, v: SlideView, imgs: HTMLImageEleme
   }
 }
 
-// La salle Blender a 5 écrans tous les 66° ; le 6e projet (ABO) a besoin d'un 6e écran,
-// copie du 5e posée 66° plus loin (la salle de la section Projets a désormais son propre fichier).
+// La salle Blender a 5 écrans tous les 66° : on les répartit tous les 60° et on ajoute
+// un 6e écran (copie du 5e) pour ABO, comme sixScreens() dans Room3D.
 const SETS = ["screen", "glass", "frame", "led_top", "led_bottom"];
 function withSixthScreen(scene: THREE.Object3D) {
   for (const set of SETS) {
-    if (scene.getObjectByName(`${set}_06`)) continue;
-    const base = scene.getObjectByName(`${set}_05`);
-    if (!base) continue;
-    const copy = base.clone();
-    copy.name = `${set}_06`;
-    copy.rotation.y = base.rotation.y + STEP;
-    base.parent?.add(copy);
+    for (let n = 1; n <= 6; n++) {
+      let obj = scene.getObjectByName(`${set}_0${n}`);
+      const src = n <= 5 ? n : 5;
+      if (!obj) {
+        const base = scene.getObjectByName(`${set}_05`);
+        if (!base) continue;
+        obj = base.clone();
+        obj.name = `${set}_0${n}`;
+        base.parent?.add(obj);
+      }
+      obj.rotation.y = (n - 1) * STEP - (src - 1) * BLENDER_STEP;
+    }
   }
   return scene;
 }

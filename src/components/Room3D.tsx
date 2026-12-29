@@ -250,6 +250,9 @@ function Scene({
       t.colorSpace = THREE.SRGBColorSpace;
       t.needsUpdate = true;
     }
+    // atlas d'écrans : sans mipmaps, pour que la lumière d'une case ne déborde pas sur la voisine
+    lmScreens.generateMipmaps = false;
+    lmScreens.minFilter = THREE.LinearFilter;
     const light: LightUniforms = {
       lmBase: { value: lmBase },
       lmScreens: { value: lmScreens },

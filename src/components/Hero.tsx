@@ -28,19 +28,22 @@ const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&/<>_";
 function scramble(el: HTMLElement, duration: number, delay: number) {
   const final = el.dataset.text ?? el.textContent ?? "";
   const state = { p: 0 };
+  const noise = () => {
+    const done = Math.floor(state.p * final.length);
+    let out = final.slice(0, done);
+    for (let i = done; i < final.length; i++) {
+      out += final[i] === " " ? " " : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+    }
+    el.textContent = out;
+  };
+  // brouillé tout de suite : on ne voit jamais le texte final avant le décodage
+  noise();
   return gsap.to(state, {
     p: 1,
     duration,
     delay,
     ease: "none",
-    onUpdate: () => {
-      const done = Math.floor(state.p * final.length);
-      let out = final.slice(0, done);
-      for (let i = done; i < final.length; i++) {
-        out += final[i] === " " ? " " : GLYPHS[(Math.random() * GLYPHS.length) | 0];
-      }
-      el.textContent = out;
-    },
+    onUpdate: noise,
     onComplete: () => {
       el.textContent = final;
     },
@@ -119,7 +122,7 @@ export function Hero({ lang }: { lang: Lang }) {
 
       // rôles sous le nom : ils se décodent avant de s'afficher, à chaque visite
       if (!reduced) {
-        gsap.utils.toArray<HTMLElement>(".h-role").forEach((r, i) => scramble(r, 0.9, 0.25 + i * 0.3));
+        gsap.utils.toArray<HTMLElement>(".h-role").forEach((r, i) => scramble(r, 0.9, 0.1 + i * 0.3));
       }
 
       // sortie au défilement : le noyau recule, le texte s'éloigne (scroll naturel, sans épinglage)
