@@ -346,8 +346,8 @@ function Scene({
   useEffect(() => {
     const cam = camera as THREE.PerspectiveCamera;
     const { top, bottom } = drive.current.band;
-    // l'écran occupe les 4/5 de la bande : on voit aussi le sol éclairé et son reflet
-    const frac = Math.max(bottom - top, 0.2) * 0.8;
+    // l'écran (cadre compris) occupe presque toute la bande ; le sol et le plafond se voient autour
+    const frac = Math.max(bottom - top, 0.2) * 0.9;
     const vfov = SCREEN_ANGLE / frac;
     cam.fov = THREE.MathUtils.radToDeg(THREE.MathUtils.clamp(vfov, 0.3, 1.6));
     cam.updateProjectionMatrix();

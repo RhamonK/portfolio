@@ -117,11 +117,13 @@ export function ProjectRoom({ lang }: { lang: Lang }) {
         const y = inn.offsetTop + st.offsetTop;
         const top = y / sec.offsetHeight;
         const bottom = (y + st.offsetHeight) / sec.offsetHeight;
-        const ctop = Math.max(top - 0.01, 0);
-        const h = Math.min(bottom + 0.01, 1) - ctop;
-        // bande de l'écran exprimée en fractions de la scène 3D : toute la place libre
-        const band = { top: (top + 0.008 - ctop) / h, bottom: (bottom - 0.008 - ctop) / h };
-        setCanvasBox({ top: ctop, h, fadeTop: band.top * 100, fadeBottom: band.bottom * 100 });
+        // La salle occupe toute la hauteur de la section (derrière le titre et la légende),
+        // pour qu'on voie le plafond, le sol éclairé et le reflet des écrans ;
+        // l'écran de face reste cadré dans la bande libre.
+        const ctop = 0;
+        const h = 1;
+        const band = { top: top + 0.008, bottom: bottom - 0.008 };
+        setCanvasBox({ top: ctop, h, fadeTop: Math.max(band.top * 100 - 12, 4), fadeBottom: Math.min(band.bottom * 100 + 16, 94) });
         drive.current.band = band;
       }
     };
