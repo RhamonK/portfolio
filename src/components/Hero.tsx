@@ -12,42 +12,16 @@ gsap.registerPlugin(ScrollTrigger);
 // Scène A — l'entrée, INFINITE — R.N.
 // Deux zones qui ne se chevauchent jamais : le noyau (en haut sur mobile, à droite
 // sur desktop) et le texte. Tout le contenu est dans le HTML dès le chargement.
+// Le texte (nom, rôles, phrase, boutons) est visible dès le premier affichage :
+// l'intro n'anime que le noyau.
 //
-// Intro (une fois par session, 5,5 s, posée ; pas de bouton « Passer » — défiler,
-// toucher l'écran ou appuyer sur une touche la termine aussitôt) :
+// Intro du noyau (une fois par session, 4,4 s, posée ; pas de bouton « Passer » —
+// défiler, toucher l'écran ou appuyer sur une touche la termine aussitôt) :
 //   0,0–1,0 s  un point de lumière respire ; la scène, vue de biais, entame un lent quart de tour
 //   1,0–3,6 s  une pointe de lumière écrit la signature RN (étincelles)
 //   1,8–4,0 s  le verre se forme autour du trait
-//   3,2–5,5 s  le nom se révèle, rôles, « Infinite — R.N. », boutons
-// Défiler, toucher l'écran ou appuyer sur une touche termine l'intro aussitôt.
 
 const INTRO_KEY = "rn-intro-vue";
-const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&/<>_";
-
-/** Texte qui se décode lettre par lettre, de gauche à droite. */
-function scramble(el: HTMLElement, duration: number) {
-  const final = el.dataset.text ?? el.textContent ?? "";
-  const state = { p: 0 };
-  return gsap.to(state, {
-    p: 1,
-    duration,
-    ease: "none",
-    onStart: () => {
-      el.style.visibility = "visible";
-    },
-    onUpdate: () => {
-      const done = Math.floor(state.p * final.length);
-      let out = final.slice(0, done);
-      for (let i = done; i < final.length; i++) {
-        out += final[i] === " " ? " " : GLYPHS[(Math.random() * GLYPHS.length) | 0];
-      }
-      el.textContent = out;
-    },
-    onComplete: () => {
-      el.textContent = final;
-    },
-  });
-}
 
 export function Hero({ lang }: { lang: Lang }) {
   const t = ui[lang];
@@ -72,7 +46,6 @@ export function Hero({ lang }: { lang: Lang }) {
       const endIntroClass = () => document.documentElement.classList.remove("intro");
       if (reduced || seen) {
         endIntroClass();
-        gsap.set(".intro-hide", { visibility: "visible" });
         core.current?.setDraw(1);
       } else {
         try {
@@ -84,15 +57,11 @@ export function Hero({ lang }: { lang: Lang }) {
         setTracing(true);
         core.current?.setDraw(0);
 
-        const letters = gsap.utils.toArray<HTMLElement>(".h-letter");
-        const roles = gsap.utils.toArray<HTMLElement>(".h-role");
         const trace = { d: 0 };
         const tl = gsap.timeline({
           defaults: { ease: "power3.out" },
           onComplete: () => finishRef.current(),
         });
-        // fromTo partout : valeurs d'arrivée explicites (un from() relit l'état courant,
-        // que la transition CSS de survol des lettres fausse).
         // 1. un point de lumière respire (CSS), la scène est vue de biais et fait un lent quart de tour
         tl.fromTo(".h-turn", { rotateY: -26, rotateX: 7, scale: 0.94 }, { rotateY: 0, rotateX: 0, scale: 1, duration: 4.4, ease: "sine.inOut", clearProps: "transform" }, 0)
           // 2. une pointe de lumière écrit la signature
@@ -107,51 +76,16 @@ export function Hero({ lang }: { lang: Lang }) {
           .add(() => {
             setTracing(false);
             endIntroClass();
-          }, 3.75)
-          // 4. le nom se révèle, posément
-          .set(".intro-hide", { visibility: "visible" }, 3.2)
-          .fromTo(
-            letters,
-            { yPercent: 55, opacity: 0, filter: "blur(8px)", transition: "none" },
-            {
-              yPercent: 0,
-              opacity: 1,
-              filter: "blur(0px)",
-              duration: 1.3,
-              stagger: { each: 0.05, from: "start" },
-              immediateRender: true,
-              // on rend la main au CSS (effet de survol des lettres)
-              clearProps: "transform,opacity,filter,transition",
-            },
-            3.2,
-          )
-          .fromTo(".h-eyebrow", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, immediateRender: true, clearProps: "transform,opacity" }, 3.6)
-          .fromTo(".h-line", { scaleX: 0 }, { scaleX: 1, duration: 1, ease: "power3.inOut", immediateRender: true, clearProps: "transform" }, 3.8)
-          .fromTo(".h-roles", { opacity: 0 }, { opacity: 1, duration: 0.4, immediateRender: true, clearProps: "opacity" }, 3.9)
-          .fromTo(
-            ".h-cta > *",
-            { y: 18, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.9, stagger: 0.1, immediateRender: true, clearProps: "transform,opacity" },
-            4.4,
-          );
-        roles.forEach((r, i) => tl.add(scramble(r, 0.8), 3.9 + i * 0.3));
+          }, 3.75);
 
         // fin immédiate : défilement, toucher, clavier
         finishRef.current = () => {
           if (tl.progress() < 1) tl.progress(1);
-          // lettres posées net : sans quoi la transition CSS de survol les ferait rebondir depuis -90°
-          letters.forEach((el) => {
-            el.style.transition = "none";
-            el.style.transform = "";
-          });
-          void document.body.offsetHeight;
-          requestAnimationFrame(() => letters.forEach((el) => (el.style.transition = "")));
           core.current?.setDraw(1);
           setTracing(false);
           setIntro(false);
           endIntroClass();
-          gsap.set(".intro-hide", { visibility: "visible" });
-          gsap.set(".core-glass, .h-turn, .h-text > *", { clearProps: "filter,transform,opacity" });
+          gsap.set(".core-glass, .h-turn", { clearProps: "filter,transform,opacity" });
           events.forEach((ev) => window.removeEventListener(ev, onUser));
         };
         const onUser = () => finishRef.current();
@@ -198,14 +132,14 @@ export function Hero({ lang }: { lang: Lang }) {
         {/* ===== texte ===== */}
         <div className="h-text md:order-1">
           <p className="h-eyebrow eyebrow flex items-baseline gap-2">
-            <span className="font-serif text-[22px] italic leading-none text-ink">Infinite</span>
+            <span>Infinite</span>
             <span aria-hidden className="text-lime">—</span>
             <span>R.N.</span>
           </p>
           <h1
             id="titre-accueil"
             aria-label={site.name}
-            className="intro-hide display mt-3 text-[clamp(46px,13.5vw,64px)] [perspective:900px] md:text-[clamp(64px,7.2vw,124px)]"
+            className="display mt-3 text-[clamp(46px,13.5vw,64px)] [perspective:900px] md:text-[clamp(64px,7.2vw,124px)]"
           >
             {words.map((w, wi) => (
               <span key={wi} aria-hidden className="block whitespace-nowrap [transform-style:preserve-3d]">
@@ -219,13 +153,9 @@ export function Hero({ lang }: { lang: Lang }) {
           </h1>
           <div aria-hidden className="h-line mt-5 h-px w-32 origin-left bg-gradient-to-r from-lime to-transparent" />
           <p className="h-roles mt-4 max-w-[560px] font-mono text-[13px] uppercase leading-relaxed tracking-[0.12em] text-ink/80 md:text-[15px]">
-            <span className="h-role intro-hide" data-text={copy.role}>
-              {copy.role}
-            </span>
+            <span className="h-role">{copy.role}</span>
             <span className="text-lime"> · </span>
-            <span className="h-role intro-hide" data-text={copy.position}>
-              {copy.position}
-            </span>
+            <span className="h-role">{copy.position}</span>
           </p>
           <p className="h-lead mt-4 max-w-[520px] text-[clamp(17px,1.6vw,20px)] text-ink/85">{t.heroLine}</p>
           <div className="h-cta mt-7 flex flex-wrap items-center gap-3">

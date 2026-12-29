@@ -27,8 +27,6 @@ const PresentationHost = dynamic(() => import("@/components/presentation/Present
 // Entrée : la section « sort d'un écran » que le fil dessine (motion/screenIntro.ts) —
 // une seule apparition ; le fil termine sa course sur le premier écran de projet.
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
 export function ProjectRoom({ lang }: { lang: Lang }) {
   const t = ui[lang];
   const section = useRef<HTMLElement>(null);
@@ -106,7 +104,6 @@ export function ProjectRoom({ lang }: { lang: Lang }) {
     });
     return () => (window.cancelIdleCallback ?? window.clearTimeout)(id);
   }, [near, webgl, is3d]);
-  const n = projects.length;
 
   useEffect(() => {
     const onResize = () => {
@@ -455,8 +452,7 @@ export function ProjectRoom({ lang }: { lang: Lang }) {
       {/* tout le contenu de la salle : c'est lui qui « sort de l'écran » */}
       <div ref={inner} className="room-inner relative flex flex-1 flex-col pt-20">
       <div className="room-text wrap relative z-10 md:text-center">
-        <p className="eyebrow">{t.projectsEyebrow}</p>
-        <h2 id="titre-projets" className="display mt-2 text-[clamp(34px,4.5vw,60px)]">
+        <h2 id="titre-projets" className="display text-[clamp(34px,4.5vw,60px)]">
           <SplitTitle parts={[{ t: t.projectsTitle[0] }, { t: t.projectsTitle[1], em: true }, { t: t.projectsTitle[2] }]} />
         </h2>
         <p id="aide-projets" className="sr-only">
@@ -487,10 +483,11 @@ export function ProjectRoom({ lang }: { lang: Lang }) {
 
       {/* légende de l'écran de face (desktop) */}
       <div className="room-3d room-text room-caption wrap relative z-10 pb-10 text-center" aria-live="polite">
-        <span className="eyebrow">
-          {pad(pos + 1)} / {pad(m)}
-          {filter !== "all" && ` · ${t.tags[filter]}`}
+        {/* position annoncée aux lecteurs d'écran seulement (pas de compteur affiché) */}
+        <span className="sr-only">
+          {pos + 1} / {m}
         </span>
+        {filter !== "all" && <span className="eyebrow">{t.tags[filter]}</span>}
         <h3 className="mt-1 flex flex-wrap items-center justify-center gap-x-3 text-[clamp(26px,3vw,38px)] font-bold tracking-tight">
           <ProjectLogo project={current} size={40} />
           {current.name}
@@ -545,8 +542,6 @@ export function ProjectRoom({ lang }: { lang: Lang }) {
             >
               <ProjectCard
                 project={p}
-                index={i}
-                total={n}
                 lang={lang}
                 focusable={!(is3d && webgl)}
                 onLaunch={hasPresentation(p.slug) ? () => launch(i) : undefined}

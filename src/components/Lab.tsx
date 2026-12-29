@@ -17,10 +17,7 @@ export function Lab({ lang }: { lang: Lang }) {
   return (
     <section ref={root} id="labo" aria-labelledby="titre-labo" className="py-28">
       <div className="wrap">
-        <p className="eyebrow" data-reveal>
-          {t.labEyebrow}
-        </p>
-        <h2 id="titre-labo" data-reveal-title className="display mt-3 text-[clamp(40px,6vw,80px)]">
+        <h2 id="titre-labo" className="display text-[clamp(40px,6vw,80px)]">
           <SplitTitle parts={[{ t: t.labTitle[0] }, { t: t.labTitle[1], em: true }, { t: t.labTitle[2] }]} />
         </h2>
         <ul className="mt-14 grid gap-5 md:grid-cols-2">

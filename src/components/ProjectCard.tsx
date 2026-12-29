@@ -3,22 +3,16 @@ import type { Project } from "@/data/projects";
 import { ProjectScreen } from "@/components/ProjectScreen";
 import { ui, type Lang } from "@/i18n";
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
 // Carte projet (mobile, mouvement réduit, navigateur sans WebGL ; lue par les lecteurs
 // d'écran sur desktop). Compréhensible en quelques secondes : ce que ça fait, pour quel
 // besoin, avec quoi, où le voir, et la présentation de 60 s.
 export function ProjectCard({
   project,
-  index,
-  total,
   lang,
   onLaunch,
   focusable = true,
 }: {
   project: Project;
-  index: number;
-  total: number;
   lang: Lang;
   onLaunch?: () => void;
   focusable?: boolean;
@@ -58,9 +52,6 @@ export function ProjectCard({
         </ul>
       )}
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <span className="eyebrow mr-1">
-          {pad(index + 1)} / {pad(total)}
-        </span>
         {project.tags.map((tag) => (
           <span key={tag} className="pc-tag">
             {t.tags[tag]}

@@ -123,10 +123,7 @@ export function Expertise({ lang }: { lang: Lang }) {
             aria-hidden={orbit && !on ? true : undefined}
             className="glass flex flex-col rounded-2xl p-6 md:p-7"
           >
-            <span className="eyebrow">
-              0{i + 1} <span className="text-ink/40">/ 0{N}</span>
-            </span>
-            <h3 className="mt-2 text-[26px] font-bold tracking-tight md:text-[32px]">{p.title[lang]}</h3>
+            <h3 className="text-[26px] font-bold tracking-tight md:text-[32px]">{p.title[lang]}</h3>
             <p className="mt-2 text-muted">{p.text[lang]}</p>
             <ul className="mt-4 flex flex-wrap gap-1.5" aria-label={lang === "fr" ? "Outils" : "Tools"}>
               {p.tools.map((tool) => (
@@ -152,10 +149,7 @@ export function Expertise({ lang }: { lang: Lang }) {
   return (
     <section ref={root} id="expertise" aria-labelledby="titre-expertise" className={orbit ? "pt-28" : "py-28"}>
       <div className="wrap">
-        <p className="eyebrow" data-reveal>
-          {t.expertiseEyebrow}
-        </p>
-        <h2 id="titre-expertise" data-reveal-title className="display mt-3 text-[clamp(40px,6vw,80px)]">
+        <h2 id="titre-expertise" className="display text-[clamp(40px,6vw,80px)]">
           <SplitTitle parts={[{ t: t.expertiseTitle[0] }, { t: t.expertiseTitle[1], em: true }, { t: t.expertiseTitle[2] }]} />
         </h2>
         {!orbit && cards}

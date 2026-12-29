@@ -76,7 +76,6 @@ export const projects: Project[] = [
       shot("kelthen", "slides/nuit", "Assistante IA à 22 h 30", "AI assistant at 10:30 pm"),
       shot("kelthen", "slides/hub", "Le hub Kelthen", "The Kelthen hub"),
       shot("kelthen", "slides/etapes", "Trois étapes", "Three steps"),
-      shot("kelthen", "slides/prix", "Offre pilote", "Pilot offer"),
       shot("kelthen", "slides/realisations", "Réalisations", "Projects"),
     ],
   },

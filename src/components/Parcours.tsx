@@ -25,10 +25,7 @@ export function Parcours({ lang }: { lang: Lang }) {
   return (
     <section ref={root} id="parcours" aria-labelledby="titre-parcours" className="py-28">
       <div className="wrap">
-        <p className="eyebrow" data-reveal>
-          {t.pathEyebrow}
-        </p>
-        <h2 id="titre-parcours" data-reveal-title className="display mt-3 text-[clamp(44px,6.5vw,88px)]">
+        <h2 id="titre-parcours" className="display text-[clamp(44px,6.5vw,88px)]">
           <SplitTitle parts={[{ t: t.pathTitle, em: true }]} />
         </h2>
         <ol className="mt-16 space-y-10 md:space-y-14">

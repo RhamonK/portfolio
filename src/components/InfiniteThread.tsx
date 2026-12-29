@@ -7,7 +7,7 @@ import { ui, type Lang } from "@/i18n";
 
 // Le Fil INFINITE : le trait lumineux du noyau se prolonge dans la marge gauche
 // et se remplit au défilement. Il indique où l'on est dans la page.
-// - Desktop (≥ 1024 px) : repères 01-06 cliquables, libellé au survol / sur la section active.
+// - Desktop (≥ 1024 px) : repères cliquables, libellé au survol / sur la section active.
 // - Mobile : une ligne fine dans la gouttière, sans repères (rien ne masque le contenu).
 // Calcul quasi nul : une variable CSS mise à jour au défilement (un rAF au plus par image).
 
@@ -25,7 +25,7 @@ export function InfiniteThread({ lang }: { lang: Lang }) {
   const root = useRef<HTMLDivElement>(null);
   const [marks, setMarks] = useState<{ id: string; at: number; top: number }[]>([]);
   const [active, setActive] = useState(0);
-  // Mobile : petite étiquette « 03 / 06 · Expertise » qui apparaît quand on change
+  // Mobile : petite étiquette « Expertise » qui apparaît quand on change
   // de section, puis s'efface (elle ne capte jamais le doigt).
   const [chip, setChip] = useState(false);
   const first = useRef(true);
@@ -114,7 +114,7 @@ export function InfiniteThread({ lang }: { lang: Lang }) {
       </div>
       {/* où l'on est (mobile) */}
       <p aria-hidden className={`thread-chip${chip && active > 0 ? " is-on" : ""}`}>
-        <span className="text-lime">0{active + 1}</span> / 0{SECTIONS.length} · {labels[SECTIONS[active]]}
+        {labels[SECTIONS[active]]}
       </p>
       {/* repères cliquables (desktop) */}
       <nav aria-label={t.threadLabel} className="thread-marks">
@@ -124,12 +124,11 @@ export function InfiniteThread({ lang }: { lang: Lang }) {
               <a
                 href={`#${m.id}`}
                 onClick={go(m.id)}
-                aria-label={`0${i + 1} ${labels[m.id as keyof typeof labels]}`}
+                aria-label={labels[m.id as keyof typeof labels]}
                 aria-current={i === active ? "location" : undefined}
                 className={i === active ? "is-active" : undefined}
               >
                 <span className="thread-dot" aria-hidden />
-                <span className="thread-num">0{i + 1}</span>
                 <span className="thread-label">{labels[m.id as keyof typeof labels]}</span>
               </a>
             </li>

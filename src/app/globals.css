@@ -328,17 +328,12 @@
 }
 
 /* ===== ENTRÉE — nom, projecteur, souris, grain ===== */
-/* Avant que l'intro démarre, le nom et les rôles restent cachés (pas de flash).
-   Filet de sécurité : s'ils n'ont pas été animés, ils réapparaissent seuls. */
-@keyframes intro-safety { to { visibility: visible; } }
-.intro .intro-hide { visibility: hidden; animation: intro-safety 0s 6s forwards; }
+/* Le texte de l'entrée est visible dès le premier affichage ; seul le noyau a une intro. */
 /* noyau pendant l'intro : le verre « se forme » (flou, presque transparent, puis net — animé
    par Hero.tsx), le tracé est dessiné par-dessus, l'image complète prend le relais ensuite */
 .core-glass { opacity: 0; }
 .intro .core-glass { opacity: 0.06; filter: blur(14px); transform: scale(1.08); }
 .intro .core-full { opacity: 0; }
-.intro .h-text > *:not(h1) { opacity: 0; animation: intro-safety-o 0s 6s forwards; }
-@keyframes intro-safety-o { to { opacity: 1; } }
 /* la scène du noyau : carte cadrée, coins repérés, comme une vitrine */
 .h-stage {
   position: relative;
@@ -350,9 +345,6 @@
 }
 .h-turn { transform-style: preserve-3d; }
 @media (min-width: 768px) { .h-stage { border-radius: 36px; } }
-@media (prefers-reduced-motion: reduce) {
-  .intro .intro-hide { visibility: visible; animation: none; }
-}
 /* INFINITY CORE, niveau léger : une impulsion de lumière parcourt la signature de l'image fixe,
    trait après trait (position pilotée en JS, même vitesse que la 3D : un tour en 9 s). */
 .core-pulse path {
@@ -502,7 +494,6 @@
   background: var(--bg);
   transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
-.thread-num { opacity: 0.8; }
 .thread-label {
   display: none;
   color: var(--text);
@@ -539,7 +530,6 @@
 /* Marge étroite (< 1500 px) : seulement les points (zone de clic resserrée), libellé en infobulle au survol */
 @media (max-width: 1499px) {
   .infinite-thread { --thread-x: max(13px, calc((100vw - 1200px) / 2 - 28px)); }
-  .thread-num { display: none; }
   .thread-marks a { padding: 0 6px; gap: 0; margin-left: -10.5px; }
   .thread-marks a:hover,
   .thread-marks a:focus-visible { gap: 8px; padding-right: 10px; }
@@ -551,15 +541,7 @@
   .thread-head { width: 5px; height: 5px; left: -2px; margin-top: -2.5px; }
 }
 
-/* Titres de section : mots révélés un par un, mot clé en serif italique */
-.rv-mask {
-  display: inline-block;
-  overflow: hidden;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
-  vertical-align: bottom;
-}
-.rv-word { display: inline-block; }
+/* Titres de section : mot clé en serif italique */
 .rv-em {
   font-family: var(--font-serif);
   font-style: italic;

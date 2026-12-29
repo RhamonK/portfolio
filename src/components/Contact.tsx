@@ -19,10 +19,10 @@ export function Contact({ lang }: { lang: Lang }) {
     <section ref={root} id="contact" aria-labelledby="titre-contact" className="py-28">
       <div className="wrap">
         <p className="eyebrow" data-reveal>
-          <span className="text-lime">●</span> {siteCopy[lang].availability}
+          {siteCopy[lang].availability}
         </p>
         <div className="mt-3 flex items-center justify-between gap-6">
-          <h2 id="titre-contact" data-reveal-title className="display text-[clamp(40px,6vw,80px)]">
+          <h2 id="titre-contact" className="display text-[clamp(40px,6vw,80px)]">
             <SplitTitle parts={[{ t: t.togetherTitle[0] }, { t: t.togetherTitle[1], em: true }, { t: t.togetherTitle[2] }]} />
           </h2>
           <SignatureLoop className="w-[30%] max-w-[260px] shrink-0" />
